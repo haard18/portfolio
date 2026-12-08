@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "desk": "python3 scripts/desk/build_desk.py",
     "build": "vite build",
     "preview": "vite preview"
   },
