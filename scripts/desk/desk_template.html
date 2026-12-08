@@ -17,6 +17,9 @@
   <meta name="twitter:creator" content="@solanki_haard">
   <meta name="twitter:image" content="https://hardylabs.cloud/og-image.png">
   <link rel="icon" type="image/png" href="desk/favicon.png">
+  <!-- the first-visit intro opens on the record player and the desk: fetch them before anything else -->
+  <link rel="preload" as="image" href="desk/turntable.webp" type="image/webp">
+  <link rel="preload" as="image" href="desk/desk.webp" type="image/webp">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Haard Solanki","jobTitle":"Core AI Engineer","worksFor":{"@type":"Organization","name":"Keemakr","url":"https://keemakr.ai"},"url":"https://hardylabs.cloud/","sameAs":["https://github.com/haard18","https://x.com/solanki_haard","https://linkedin.com/in/haard-solanki"]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,8 +31,8 @@
       --accent: #B2441D; --amber: #E9824F; --butter: #F2D77E; --tape: rgba(244,236,220,.94);
       --hand: 'Caveat', cursive; --serif: 'Instrument Serif', Georgia, serif; --sans: 'Inter', -apple-system, sans-serif;
     }
-    [data-theme="night"] { --page: #100C09; --fg: #F1E6D6; --pill: rgba(255,240,220,.08); --line: rgba(255,240,220,.2); --shadow: 0 14px 14px rgba(0,0,0,.5); --wood: #2E2119; --grain: rgba(0,0,0,.14); --tray: #1A130E; }
-    [data-theme="day"] { --page: #ECE4D7; --fg: #241A13; --pill: rgba(36,26,19,.07); --line: rgba(36,26,19,.2); --shadow: 0 12px 12px rgba(70,42,18,.25); --wood: #C8AA86; --grain: rgba(90,55,25,.09); --tray: #9C7B58; }
+    [data-theme="night"] { --page: #100C09; --fg: #F1E6D6; --pill: rgba(255,240,220,.08); --line: rgba(255,240,220,.2); --shadow: 0 14px 14px rgba(0,0,0,.5); --wood: #2E2119; --grain: rgba(0,0,0,.14); --tray: #1A130E; --dock: rgba(22,15,11,.78); }
+    [data-theme="day"] { --page: #ECE4D7; --fg: #241A13; --pill: rgba(36,26,19,.07); --line: rgba(36,26,19,.2); --shadow: 0 12px 12px rgba(70,42,18,.25); --wood: #C8AA86; --grain: rgba(90,55,25,.09); --tray: #9C7B58; --dock: rgba(250,244,234,.82); }
     html, body { margin: 0; }
     body { background: var(--page); color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; transition: background .5s, color .5s; }
     a { color: inherit; }
@@ -37,17 +40,27 @@
     .wrap { max-width: 1440px; margin: 0 auto; padding: 18px 24px 32px; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    /* nav: name + live status on the left; desk controls, two quiet links and one call to action on the right */
-    .nav { position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: -18px -24px 14px; padding: 14px 24px; font-size: 14px; transition: background .3s, box-shadow .3s; }
-    .nav.scrolled { background: color-mix(in srgb, var(--page) 78%, transparent); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 1px 0 var(--line); }
-    .brand { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
-    .brand-name { font: 400 25px/1 var(--serif); letter-spacing: -.01em; }
-    .status { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; opacity: .72; }
+    /* nav: one floating dock, centred, with the live status line under it */
+    .nav { position: sticky; top: 12px; z-index: 50; width: fit-content; margin: 18px auto 0; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; font-size: 14px;
+      background: var(--dock); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+      box-shadow: 0 14px 34px rgba(0,0,0,.28), inset 0 0 0 1px var(--line); transition: box-shadow .3s; }
+    .nav.scrolled { box-shadow: 0 18px 44px rgba(0,0,0,.45), inset 0 0 0 1px var(--line); }
+    .seal { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 0; cursor: pointer; background: var(--accent); color: #F8F2E7; font: italic 400 21px/1 var(--serif); box-shadow: inset 0 0 0 2px rgba(0,0,0,.18); transition: transform .2s; }
+    .seal:hover { transform: rotate(-8deg); }
+    .sep { width: 1px; height: 24px; background: var(--line); margin: 0 2px; }
+    .kbar { height: 36px; padding: 0 10px; border-radius: 999px; border: 0; background: var(--pill); color: var(--fg); opacity: .7; cursor: pointer; font: 600 12px/1 var(--sans); display: inline-flex; align-items: center; gap: 6px; transition: opacity .2s; }
+    .kbar:hover, .kbar:focus-visible { opacity: 1; }
+    .kbar svg { width: 13px; height: 13px; }
+    .status { position: relative; z-index: 49; display: flex; width: fit-content; align-items: center; gap: 7px; margin: 10px auto 0; font-size: 12px; color: var(--fg); opacity: .85; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+    [data-theme="day"] .status { text-shadow: none; }
+    .status b { font-weight: 600; }
     .status .dot { width: 7px; height: 7px; border-radius: 50%; background: #9BC27A; box-shadow: 0 0 0 0 rgba(155,194,122,.6); animation: pulse 2.4s ease-out infinite; }
     @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(155,194,122,0); } 100% { box-shadow: 0 0 0 0 rgba(155,194,122,0); } }
-    .nav-r { display: flex; align-items: center; gap: 18px; }
-    .tools { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--pill); }
-    .tool { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 0; background: none; cursor: pointer; color: var(--fg); opacity: .55; transition: opacity .2s, background .2s, color .2s; }
+    .status a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+    .status a:hover { text-decoration: underline; }
+    .status a img { height: 13px; width: auto; }
+    .tools { display: flex; gap: 2px; }
+    .tool { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; cursor: pointer; color: var(--fg); opacity: .55; transition: opacity .2s, background .2s, color .2s; }
     .tool:hover, .tool:focus-visible { opacity: 1; background: var(--pill); }
     .tool[aria-pressed="true"] { opacity: 1; color: var(--amber); }
     .tool svg { width: 19px; height: 19px; }
@@ -61,7 +74,7 @@
     @keyframes eq { from { height: 3px; } to { height: 14px; } }
     #lampBtn .beam { opacity: 0; transition: opacity .3s; } #lampBtn[aria-pressed="true"] .beam { opacity: .55; }
     .links { display: flex; align-items: center; gap: 4px; }
-    .link { padding: 8px 11px; border-radius: 999px; text-decoration: none; font-weight: 500; opacity: .75; transition: opacity .2s, background .2s; cursor: pointer; }
+    .link { padding: 11px 13px; border-radius: 999px; text-decoration: none; font-weight: 500; opacity: .75; transition: opacity .2s, background .2s; cursor: pointer; }
     .link:hover, .link:focus-visible, .more[open] > summary { opacity: 1; background: var(--pill); }
     .more { position: relative; }
     .more > summary { list-style: none; display: inline-flex; align-items: center; gap: 5px; }
@@ -74,7 +87,7 @@
     .menu a:hover, .menu a:focus-visible { background: var(--chip); }
     .menu-btn { display: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--pill); color: var(--fg); cursor: pointer; place-items: center; }
     .menu-btn svg { width: 18px; height: 18px; }
-    .cta { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 999px; background: var(--amber); color: #1E140D; text-decoration: none; font-weight: 600; box-shadow: 0 6px 16px rgba(233,130,79,.25); transition: transform .2s, box-shadow .2s; }
+    .cta { display: inline-flex; align-items: center; gap: 6px; padding: 11px 18px; border-radius: 999px; background: var(--amber); color: #1E140D; text-decoration: none; font-weight: 600; box-shadow: 0 6px 16px rgba(233,130,79,.25); transition: transform .2s, box-shadow .2s; }
     .cta span { transition: transform .2s; } .cta:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(233,130,79,.35); } .cta:hover span { transform: translateX(3px); }
     .pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: none; background: var(--pill); text-decoration: none; cursor: pointer; font-weight: 500; transition: background .2s, color .2s; }
     .pill:hover { background: #FFF6E6; color: var(--ink); }
@@ -83,8 +96,11 @@
     :focus-visible { outline: 2px dashed var(--amber); outline-offset: 4px; }
 
     /* the desk */
-    .board { position: relative; }
-    .stage { position: relative; aspect-ratio: 1440 / 900; border-radius: 22px 22px 6px 6px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+    /* --band: room at the top of the desk for the dock + status line (they float on the wood). Positions below are
+       the original 16:10 layout (in % of its height, i.e. .625cqw per %) pushed down by that band. */
+    .desk { --band: 112px; margin-top: -101px; }
+    .board { position: relative; container-type: inline-size; }
+    .stage { position: relative; height: calc(62.5cqw + var(--band)); border-radius: 22px 22px 6px 6px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
     .stage { background: var(--wood); }
     .wood { position: absolute; inset: 0; background: url(desk/desk.webp) center / cover; transition: filter .6s; }
     [data-theme="day"] .wood { filter: brightness(1.8) saturate(.7) contrast(.86); }
@@ -92,7 +108,7 @@
     .glow { background: radial-gradient(ellipse 50% 60% at 14% 14%, rgba(255,205,150,.16), transparent 75%); mix-blend-mode: screen; }
     .vig { z-index: 20; background: radial-gradient(ellipse 90% 85% at 45% 42%, transparent 60%, rgba(10,6,3,.35) 100%); }
     [data-theme="day"] .glow { opacity: 0; } [data-theme="day"] .vig { opacity: .15; }
-    .notes { position: absolute; left: 86.5%; top: 4%; width: 10.5%; aspect-ratio: 1; z-index: 22; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+    .notes { position: absolute; left: 86.5%; top: calc(var(--band) + 2.5cqw); width: 10.5%; aspect-ratio: 1; z-index: 22; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
     .note { position: absolute; inset: 0; padding: clamp(8px, .9vw, 14px); font: 700 clamp(12px, 1.25vw, 19px)/1.2 var(--hand); color: #3A2A10; box-shadow: 0 10px 14px rgba(0,0,0,.3); transition: transform .3s; }
     .note:nth-last-of-type(1) { transform: rotate(-4deg); }
     .note:nth-last-of-type(2) { transform: translate(6px, 6px) rotate(3deg); }
@@ -105,10 +121,10 @@
     .note.peel { animation: peel .45s cubic-bezier(.4,0,.6,1) forwards; }
     @keyframes peel { to { transform: translate(40%, -60%) rotate(24deg); opacity: 0; } }
 
-    .obj { position: absolute; left: var(--x); top: var(--y); width: var(--w); transform: rotate(var(--r)); z-index: 5; display: block; text-decoration: none; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s; }
+    .obj { position: absolute; left: var(--x); top: calc(var(--band) + var(--yn) * .625cqw); width: var(--w); transform: rotate(var(--r)); z-index: 5; display: block; text-decoration: none; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s; }
     .obj img, .decor img { display: block; width: 100%; height: auto; filter: drop-shadow(6px 9px 7px rgba(0,0,0,.42)) drop-shadow(1px 2px 1px rgba(0,0,0,.3)); transition: filter .35s; }
     [data-theme="day"] .obj img, [data-theme="day"] .decor img { filter: drop-shadow(6px 9px 8px rgba(70,40,15,.3)) drop-shadow(1px 2px 1px rgba(70,40,15,.2)); }
-    .decor { position: absolute; left: var(--x); top: var(--y); width: var(--w); transform: rotate(var(--r)); z-index: 3; pointer-events: none; }
+    .decor { position: absolute; left: var(--x); top: calc(var(--band) + var(--yn) * .625cqw); width: var(--w); transform: rotate(var(--r)); z-index: 3; pointer-events: none; }
     .obj .tag { position: absolute; left: 50%; bottom: -3%; transform: translate(-50%, 0) rotate(-3deg); white-space: nowrap; background: var(--tape); color: var(--ink); font: 700 clamp(13px, 1.25vw, 19px)/1 var(--hand); padding: 4px 10px 5px; border-radius: 1px; box-shadow: 0 3px 6px rgba(0,0,0,.25); transition: transform .2s; pointer-events: none; z-index: 2; }
     .obj.polaroid .tag, .obj.bizcard .tag { display: none; }
     .obj:hover, .obj:focus-visible { transform: translateY(-10px) rotate(0deg) scale(1.06); z-index: 30; opacity: 1; }
@@ -122,21 +138,39 @@
     /* the vinyl: a sheen that turns at 33⅓ while the song plays */
     .obj .sheen { position: absolute; left: 17.5%; top: 32.5%; width: 51%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .6s;
       background: conic-gradient(from 0deg, transparent 0 8%, rgba(255,240,220,.16) 13%, transparent 20% 58%, rgba(255,240,220,.12) 63%, transparent 70%); mix-blend-mode: screen; }
+    /* a brand mark printed onto an object (the Keemakr key on the leather key tag) */
+    .obj .stamp { position: absolute; left: var(--sx); top: var(--sy); width: var(--sw); transform: translate(-50%, -50%) rotate(var(--sr)); mix-blend-mode: multiply; opacity: .88; pointer-events: none; filter: none !important; }
+    .row h2 img.logo { display: block; width: auto; height: clamp(28px, 3vw, 44px); aspect-ratio: auto; object-fit: initial; flex-shrink: 1; }
     .obj.playing .sheen { opacity: 1; animation: spin 1.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .polaroid { left: 35%; top: 3%; width: 12%; transform: rotate(-5deg); background: #FBF8F1; padding: clamp(4px, .55vw, 9px) clamp(4px, .55vw, 9px) 0; box-shadow: 0 16px 22px rgba(0,0,0,.4); }
+    /* first-visit intro: start zoomed into the record player ("hold", behind the welcome screen), then pull back to the desk ("run") */
+    .cam { position: absolute; inset: 0; transform-origin: var(--ox, 82%) var(--oy, 75%); }
+    .cam.hold { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(3.2); }
+    .cam.run { animation: pullback 2.3s cubic-bezier(.65,0,.2,1) 1s both; }
+    @keyframes pullback { from { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(3.2); } to { transform: none; } }
+    .cam.hold .sheen, .cam.run .sheen { opacity: 1; animation: spin 1.8s linear infinite; }
+    .obj .needle { position: absolute; right: 96%; top: 52%; white-space: nowrap; font: 700 clamp(7px, .62vw, 10px)/1 var(--hand); color: var(--ink); background: var(--tape); padding: 2px 5px 3px; transform: rotate(-7deg); opacity: 0; pointer-events: none; box-shadow: 0 1px 2px rgba(0,0,0,.35); }
+    .cam.hold .needle { opacity: 1; }
+    .cam.run .needle { animation: needle 1.5s ease both; }
+    @keyframes needle { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+    [data-intro] .letter, [data-intro] .nav, [data-intro] .status, [data-intro] .notes, [data-intro] .obj .tag { opacity: 0; pointer-events: none; }
+    [data-intro="run"] .letter, [data-intro="run"] .notes, [data-intro="run"] .obj .tag { animation: introFade .7s ease-out 2.7s both; }
+    [data-intro="run"] .nav, [data-intro="run"] .status { animation: introFade .6s ease-out 3s both; }
+    @keyframes introFade { from { opacity: 0; } to { opacity: 1; } }
+
+    .polaroid { left: 35%; top: calc(var(--band) + 1.875cqw); width: 12%; transform: rotate(-5deg); background: #FBF8F1; padding: clamp(4px, .55vw, 9px) clamp(4px, .55vw, 9px) 0; box-shadow: 0 16px 22px rgba(0,0,0,.4); }
     .polaroid img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; filter: none !important; }
     .polaroid .cap { display: block; font: 700 clamp(12px, 1.5vw, 22px)/1.6 var(--hand); color: #3A2A1D; padding-left: 4px; white-space: nowrap; }
     .polaroid::before { content: ''; position: absolute; left: 34%; top: -8px; width: 32%; height: 16px; background: rgba(240,225,190,.75); transform: rotate(3deg); }
-    .bizcard { left: 44%; top: 79%; width: 14%; aspect-ratio: 1.75; transform: rotate(-3deg); background: #FBF8F1; border-radius: 4px; padding: clamp(6px, 1vw, 16px) clamp(8px, 1.2vw, 18px) 0; box-shadow: 0 14px 18px rgba(0,0,0,.4); color: var(--ink); }
+    .bizcard { left: 44%; top: calc(var(--band) + 49.375cqw); width: 14%; aspect-ratio: 1.75; transform: rotate(-3deg); background: #FBF8F1; border-radius: 4px; padding: clamp(6px, 1vw, 16px) clamp(8px, 1.2vw, 18px) 0; box-shadow: 0 14px 18px rgba(0,0,0,.4); color: var(--ink); }
     .bizcard b { display: block; font: 400 clamp(13px, 1.5vw, 22px)/1 var(--serif); }
     .bizcard small { display: block; font: 500 clamp(6px, .65vw, 10px)/1.5 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); margin-top: 4%; }
     .bizcard em { display: block; font: 700 clamp(11px, 1.2vw, 18px)/1 var(--hand); color: var(--accent); margin-top: 8%; font-style: normal; }
 
 
     /* the letter */
-    .letter { position: absolute; left: 31%; top: 26.5%; width: 38%; height: 47%; transform: rotate(-1deg); z-index: 25; background: var(--paper); border-radius: 4px; box-shadow: 0 22px 40px rgba(0,0,0,.45); padding: clamp(16px, 2.2vw, 32px); color: var(--ink); overflow: hidden; display: flex; flex-direction: column; }
+    .letter { position: absolute; left: 31%; top: calc(var(--band) + 15.9375cqw); width: 38%; height: 31.25cqw; transform: rotate(-1deg); z-index: 25; background: var(--paper); border-radius: 4px; box-shadow: 0 22px 40px rgba(0,0,0,.45); padding: clamp(16px, 2.2vw, 32px); color: var(--ink); overflow: hidden; display: flex; flex-direction: column; }
     .letter > * { animation: settle .45s cubic-bezier(.2,.8,.2,1) both; }
     .letter > :nth-child(2) { animation-delay: .06s; } .letter > :nth-child(3) { animation-delay: .12s; }
     .letter > :nth-child(4) { animation-delay: .18s; } .letter > :nth-child(5) { animation-delay: .24s; }
@@ -145,17 +179,20 @@
     .back { font: 700 20px/1 var(--hand); text-transform: none; letter-spacing: 0; background: none; border: none; cursor: pointer; color: var(--ink-muted); padding: 6px; }
     .hi { font: 700 clamp(20px, 2vw, 30px)/1 var(--hand); color: var(--accent); transform: rotate(-2deg); transform-origin: left; }
     .letter h1, .letter h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; margin: 8px 0 12px; line-height: .95; }
-    .letter h1 { font-size: clamp(28px, 3.4vw, 50px); line-height: 1; margin: 10px 0 12px; }
+    .letter h1 { font-size: clamp(26px, 3.05vw, 44px); line-height: 1.02; margin: 8px 0 10px; }
     .letter h1 i { color: var(--accent); }
-    .proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #E6DAC4; }
+    .squig { white-space: nowrap; padding-bottom: .08em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10' viewBox='0 0 40 10'%3E%3Cpath d='M0 6 Q5 1 10 6 T20 6 T30 6 T40 6' fill='none' stroke='%23B2441D' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 28px 7px repeat-x; }
+    .scrib { display: block; font: 700 clamp(14px, 1.25vw, 18px)/1.1 var(--hand); color: var(--accent); transform: rotate(-2deg); transform-origin: left; margin: 2px 0 8px; }
+    .proof em { display: block; font: 700 clamp(13px, 1.1vw, 16px)/1 var(--hand); font-style: normal; color: var(--accent); margin-top: 3px; transform: rotate(-2deg); transform-origin: left; }
+    .proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #E6DAC4; }
     .proof b { display: block; font: 400 clamp(22px, 2.3vw, 34px)/1 var(--serif); color: var(--ink); }
     .proof span { display: block; font-size: clamp(10px, .85vw, 12px); color: var(--ink-muted); margin-top: 4px; line-height: 1.3; }
     .aside { font: 700 clamp(15px, 1.4vw, 20px)/1 var(--hand); color: var(--ink-muted); }
     .letter h2 { font-size: clamp(30px, 3.6vw, 54px); margin: 0; }
     .letter p { font-size: clamp(13px, 1.1vw, 16px); line-height: 1.55; margin: 0; color: var(--ink-soft); }
     .row { display: flex; gap: 14px; align-items: center; margin: 4px 0 10px; }
-    .row img { width: clamp(56px, 6.5vw, 96px); aspect-ratio: 1; object-fit: contain; flex-shrink: 0; }
-    .row img.photo { object-fit: cover; border-radius: 6px; }
+    .row > img { width: clamp(56px, 6.5vw, 96px); aspect-ratio: 1; object-fit: contain; flex-shrink: 0; }
+    .row > img.photo { object-fit: cover; border-radius: 6px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
     .chips span { background: var(--chip); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 500; }
     .foot { margin-top: auto; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; }
@@ -172,6 +209,34 @@
     .player .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
     .player time { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; min-width: 34px; }
     .credit { font-size: 12px; color: var(--ink-muted); }
+
+    /* ⌘K: jump to anything */
+    .palette { width: min(860px, calc(100vw - 24px)); margin: 10vh auto 0; padding: 0; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.5); overflow: hidden; }
+    .palette::backdrop { background: rgba(10,6,3,.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .palette label { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #E6DAC4; }
+    .palette label svg { width: 17px; height: 17px; color: var(--ink-muted); flex-shrink: 0; }
+    .palette input { flex: 1; border: 0; outline: none; background: none; font: 400 16px var(--sans); color: var(--ink); }
+    .palette kbd { font: 600 11px var(--sans); color: var(--ink-muted); background: var(--chip); padding: 3px 6px; border-radius: 5px; }
+    .kbody { display: grid; grid-template-columns: minmax(0, 1fr) 320px; height: min(58vh, 440px); }
+    .palette ul { list-style: none; margin: 0; padding: 6px; overflow: auto; }
+    .palette li { display: flex; align-items: flex-start; gap: 12px; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
+    .palette li[aria-selected="true"] { background: var(--chip); }
+    .palette li img, .palette li .ic { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; display: grid; place-items: center; font-size: 17px; color: var(--accent); }
+    .palette li > span { min-width: 0; }
+    .palette li b { font-weight: 600; } .palette li .tg { color: var(--ink-muted); font-size: 12px; margin-left: 6px; }
+    .palette li small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--ink-soft); font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
+    .palette mark { background: #F5D9A8; color: inherit; border-radius: 3px; padding: 0 1px; }
+    .palette .empty { padding: 18px; color: var(--ink-muted); font-size: 14px; display: block; cursor: default; }
+    .kprev { border-left: 1px solid #E6DAC4; padding: 20px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+    .kprev .pimg { width: 88px; height: 88px; object-fit: contain; filter: drop-shadow(4px 6px 5px rgba(0,0,0,.25)); }
+    .kprev .pic { width: 88px; height: 88px; display: grid; place-items: center; font-size: 40px; color: var(--accent); }
+    .kprev .kick { margin: 0; } .kprev h3 { font: 400 30px/1 var(--serif); margin: 0; }
+    .kprev p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+    .kprev .chips { margin-top: 0; }
+    .kprev .scrib { margin: 0; }
+    .kprev .acts { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--ink-muted); }
+    .kfoot { display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid #E6DAC4; font-size: 12px; color: var(--ink-muted); }
+
 
     /* the drawer */
     .drawer-front { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; margin-top: 6px; padding: 14px; border: none; border-radius: 6px 6px 14px 14px; cursor: pointer; color: #F3E6D2; box-shadow: inset 0 2px 0 rgba(255,255,255,.06), 0 14px 30px rgba(0,0,0,.3); }
@@ -198,10 +263,9 @@
     footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 28px 4px 0; font-size: 12px; color: var(--fg); opacity: .6; }
 
     /* gate */
-    .gate { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; background: rgba(12,8,5,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .gate { position: fixed; inset: 0; z-index: 100; display: none; place-items: end center; padding-bottom: 7vh; background: radial-gradient(ellipse 70% 55% at 50% 38%, rgba(12,8,5,.1), rgba(12,8,5,.8) 75%), linear-gradient(transparent 52%, rgba(12,8,5,.93) 74%); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
     .gate.show { display: grid; }
     .gate-in { text-align: center; color: #F3E6D2; padding: 24px; }
-    .gate-in img { width: 160px; filter: drop-shadow(0 20px 20px rgba(0,0,0,.5)); }
     .gate-in h2 { font: 400 clamp(34px, 5vw, 56px)/1 var(--serif); margin: 8px 0 22px; }
     .gate-in .pill { background: #F3E6D2; color: var(--ink); font-size: 15px; padding: 12px 22px; }
     .gate-in .quiet { display: block; margin: 18px auto 0; background: none; border: none; color: #C9B8A0; cursor: pointer; font-size: 14px; }
@@ -212,17 +276,18 @@
 
     @media (max-width: 760px) {
       .wrap { padding: 14px 14px 28px; }
+      .desk { --band: 0px; margin-top: 12px; } .nav { margin-top: 0; }
       .letter { position: static; width: auto; height: auto; transform: none; margin-top: 12px; }
       .obj .tag, .notes { display: none; }
       .tray { grid-template-columns: 1fr; margin: 0; padding: 14px; }
-      .drawer-front .wide, .obj.bizcard, .polaroid .cap { display: none; }
+      .drawer-front .wide, .obj.bizcard, .polaroid .cap, .obj .needle { display: none; }
       .menu-btn { display: grid; }
-      .links { display: none; position: absolute; left: 10px; right: 10px; top: calc(100% + 4px); flex-direction: column; align-items: stretch; gap: 2px; padding: 8px; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+      .links { display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: calc(100vw - 20px); box-sizing: border-box; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 18px 40px rgba(0,0,0,.4); }
       .nav.open .links { display: flex; animation: settle .2s ease-out; }
       .links .link { opacity: 1; padding: 12px 14px; border-radius: 10px; font-size: 16px; }
       .more > summary { display: none; }
       .more .menu { position: static; display: grid; box-shadow: none; padding: 0; border-top: 1px solid #E6DAC4; margin-top: 4px; padding-top: 4px; background: none; animation: none; }
-      .nav { margin: -14px -14px 12px; padding: 12px 14px; } .status { display: none; } .brand-name { font-size: 22px; } .nav-r { gap: 8px; } .cta { padding: 9px 14px; }
+      .kbar, .sep, .kprev, .kfoot { display: none; } .kbody { grid-template-columns: 1fr; height: min(62vh, 480px); } .palette { margin-top: 8vh; } .status { font-size: 11px; text-align: center; flex-wrap: wrap; justify-content: center; } .cta { padding: 11px 14px; }
       .polaroid { padding-bottom: 4%; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -233,7 +298,6 @@
 <body>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gate-in">
-    <img src="desk/turntable.webp" alt="" width="560" height="560">
     <h2 id="gateTitle">come in, the lamp's on.</h2>
     <button class="pill" id="enterSound">enter with music on</button>
     <span class="sub">lo-fi, on the record player</span>
@@ -245,57 +309,63 @@
 
 <div class="wrap">
   <header class="nav" id="nav">
-    <button class="brand" id="home" aria-label="Haard Solanki, back to the start">
-      <span class="brand-name">Haard Solanki</span>
-      <span class="status"><i class="dot" aria-hidden="true"></i>building agents at Keemakr · <span class="now">--:--</span> IST</span>
-    </button>
-    <div class="nav-r">
-      <div class="tools" role="group" aria-label="Desk controls">
-        <button class="tool" id="soundBtn" aria-pressed="false" aria-label="Music: lo-fi on the record player" data-tip="music off"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-        <button class="tool" id="lampBtn" aria-pressed="true" aria-label="Desk lamp" data-tip="lamp on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="beam" d="M13 12l-4 8h10z" fill="currentColor" stroke="none"/><path d="M5 21h7M8.5 21l2.5-8 4-5"/><path d="M13 4.5l5.5 3.5-2 3-5.5-3.5z"/></svg></button>
-      </div>
-      <nav class="links" id="links" aria-label="Main">
-        <a class="link" href="#drawer" data-open-drawer>work</a>
-        <a class="link" href="https://haard.lol" target="_blank" rel="noopener">writing ↗</a>
-        <a class="link" href="resume.html">résumé</a>
-        <details class="more">
-          <summary class="link">elsewhere</summary>
-          <div class="menu">
-            <a href="https://github.com/haard18" target="_blank" rel="noopener">GitHub <small>141 repos</small></a>
-            <a href="https://x.com/solanki_haard" target="_blank" rel="noopener">X <small>@solanki_haard</small></a>
-            <a href="https://linkedin.com/in/haard-solanki" target="_blank" rel="noopener">LinkedIn <small>haard-solanki</small></a>
-            <a href="https://cal.com/hardy-syncs/30min" target="_blank" rel="noopener">Book a call <small>30 min</small></a>
-            <a href="Haard-Solanki-Resume.pdf" download>Résumé PDF <small>download</small></a>
-          </div>
-        </details>
-      </nav>
-      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
-      <a class="cta" href="#contact" data-id="contact">say hi <span aria-hidden="true">→</span></a>
+    <button class="seal" id="home" aria-label="Haard Solanki, back to the start">hs</button>
+    <nav class="links" id="links" aria-label="Main">
+      <a class="link" href="#drawer" data-open-drawer>work</a>
+      <a class="link" href="https://haard.lol" target="_blank" rel="noopener">writing ↗</a>
+      <a class="link" href="resume.html">résumé</a>
+      <details class="more">
+        <summary class="link">elsewhere</summary>
+        <div class="menu">
+          <a href="https://github.com/haard18" target="_blank" rel="noopener">GitHub <small>141 repos</small></a>
+          <a href="https://x.com/solanki_haard" target="_blank" rel="noopener">X <small>@solanki_haard</small></a>
+          <a href="https://linkedin.com/in/haard-solanki" target="_blank" rel="noopener">LinkedIn <small>haard-solanki</small></a>
+          <a href="https://cal.com/hardy-syncs/30min" target="_blank" rel="noopener">Book a call <small>30 min</small></a>
+          <a href="Haard-Solanki-Resume.pdf" download>Résumé PDF <small>download</small></a>
+        </div>
+      </details>
+    </nav>
+    <span class="sep" aria-hidden="true"></span>
+    <div class="tools" role="group" aria-label="Desk controls">
+      <button class="tool" id="soundBtn" aria-pressed="false" aria-label="Music: lo-fi on the record player" data-tip="music off"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+      <button class="tool" id="lampBtn" aria-pressed="true" aria-label="Desk lamp" data-tip="lamp on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="beam" d="M13 12l-4 8h10z" fill="currentColor" stroke="none"/><path d="M5 21h7M8.5 21l2.5-8 4-5"/><path d="M13 4.5l5.5 3.5-2 3-5.5-3.5z"/></svg></button>
     </div>
+    <button class="kbar" id="kOpen" aria-label="Jump to anything" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="kHint">⌘K</span></button>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    <a class="cta" href="#contact" data-id="contact">say hi <span aria-hidden="true">→</span></a>
   </header>
+  <p class="status"><i class="dot" aria-hidden="true"></i><b>Haard Solanki</b> · building agents at <a href="https://keemakr.ai" target="_blank" rel="noopener"><img src="desk/kee-mark.svg" alt="" width="12" height="13">Keemakr</a> · <span class="now">--:--</span> IST</p>
+
+  <dialog class="palette" id="palette" aria-label="Jump to anything">
+    <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="kInput" type="text" placeholder="Search the desk: a project, a skill, “rust”, “legal”, “résumé”…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="kList" aria-autocomplete="list"><kbd>esc</kbd></label>
+    <div class="kbody"><ul id="kList" role="listbox" aria-label="Results"></ul><aside class="kprev" id="kPrev" aria-live="polite"></aside></div>
+    <div class="kfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd id="kMod">⌘</kbd> <kbd>↵</kbd> visit site</span><span><kbd>esc</kbd> close</span></div>
+  </dialog>
 
   <main class="desk">
     <div class="board">
     <div class="stage" id="stage">
+      <div class="cam" id="cam">
       <div class="wood"></div>
       <div class="glow"></div>
       <button class="notes" id="notes" aria-label="Tips, tap to flip to the next note">
-        <span class="note"><b>3.</b>the rest is in the drawer, below.<span class="flip">tap to flip</span></span>
-        <span class="note"><b>2.</b>it lands on the paper. Esc puts it back.<span class="flip">tap to flip</span></span>
-        <span class="note"><b>new here?</b>tap anything with a label.<span class="flip">tap to flip</span></span>
+        <span class="note"><b>3.</b>the rest lives in the drawer. it's tidier than the desk.<span class="flip">tap to flip</span></span>
+        <span class="note"><b>2.</b>it lands on the paper. Esc puts it back, neatly.<span class="flip">tap to flip</span></span>
+        <span class="note"><b>new here?</b>tap anything with a label. nothing breaks. probably.<span class="flip">tap to flip</span></span>
       </button>
       <a class="obj polaroid" href="resume.html" data-id="me" style="--r:-5deg" aria-label="Polaroid of Haard, about me"><img src="desk/me.jpg" alt="" width="640" height="427"><span class="cap">me, <span class="now">--:--</span></span><span class="tag">about me</span></a>
 {{OBJECTS}}
       <a class="obj bizcard" href="#contact" data-id="contact" style="--r:-3deg" aria-label="Business card, contact"><b>Haard Solanki</b><small>AI engineer · agentic systems</small><em>say hi →</em><span class="tag">contact</span></a>
+      </div>
       <div class="vig"></div>
     </div>
 
     <article class="letter" id="letter" aria-live="polite">
-      <div class="hi">hi, i'm Haard Solanki ✶</div>
-      <h1>I build AI agents that <i>hold up</i> in production.</h1>
-      <p>Core AI engineer at Keemakr. Before that: founding engineer at Elcara, Rust and C++ at WhiteBeard, and Sentio, which I founded and exited.</p>
-      <div class="proof"><div><b>69→87%</b><span>token accuracy, tracekit</span></div><div><b>27 h</b><span>to win launchd</span></div><div><b>12</b><span>hackathon wins &amp; grants</span></div></div>
-      <div class="foot"><button class="btn" data-open-drawer>open the drawer ↓</button><span class="aside">or pick anything up</span></div>
+      <div class="hi">hi, i'm Haard ✶</div>
+      <h1>I build AI agents that keep working <span class="squig">after the demo.</span></h1>
+      <p>Core AI at Keemakr, building the runtime other teams' agents run on. Before that, I founded and exited Sentio. Fuelled by cold coffee and lo-fi.</p>
+      <div class="proof"><div><b>69→87%</b><span>accuracy, small model tuned on my logs</span><em>runs on a laptop</em></div><div><b>27 h</b><span>blank repo to hackathon win</span><em>sleep optional</em></div><div><b>12</b><span>hackathon wins and grants</span><em>still counting</em></div></div>
+      <div class="foot"><button class="btn" data-open-drawer>see all the work ↓</button><span class="aside">or pick something up. I'll tidy later.</span></div>
     </article>
     </div>
 
@@ -366,8 +436,9 @@
     cancelAnimationFrame(fadeRaf);
     const from = song.volume, t0 = performance.now();
     const step = (t) => {
-      const k = Math.min(1, (t - t0) / ms);
-      song.volume = from + (target - from) * k;
+      // rAF timestamps can be a hair earlier than t0, so clamp both the progress and the volume
+      const k = Math.min(1, Math.max(0, (t - t0) / ms));
+      song.volume = Math.min(1, Math.max(0, from + (target - from) * k));
       if (k < 1) fadeRaf = requestAnimationFrame(step); else if (then) then();
     };
     fadeRaf = requestAnimationFrame(step);
@@ -402,13 +473,54 @@
 
   /* ---------- gate (first visit only) ---------- */
   const gate = $('#gate'), pref = store.get('desk-sound');
-  if (!pref) { gate.classList.add('show'); $('#enterSound').focus(); }
+  if (!pref) { gate.classList.add('show'); $('#enterSound').focus({ focusVisible: false }); }
   else if (pref === 'on') {
     $('#soundBtn').dataset.tip = 'music on, tap anywhere';
     const arm = () => { removeEventListener('pointerdown', arm); setSound(true); startMusic(); };
     addEventListener('pointerdown', arm);
   }
-  const enter = (on) => { gate.classList.remove('show'); setSound(on); if (on) startMusic(); };
+  /* ---------- intro: the needle drops, then the camera pulls back from the record player to the whole desk ---------- */
+  const cam = $('#cam');
+  let introTimer = 0;
+  const SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+  function aimCam() {
+    // zoom around the centre of the record, then slide it to the middle of what's visible of the desk
+    const t = document.querySelector('.stage .obj[data-id="music"] img');
+    if (!t) return;
+    const c = cam.getBoundingClientRect(), r = t.getBoundingClientRect();
+    const px = r.left - c.left + r.width * 0.43, py = r.top - c.top + r.height * 0.58;
+    const visTop = Math.max(c.top, 0), visBottom = Math.min(c.bottom, innerHeight);
+    // a little above the middle, leaving the lower part of the screen for the welcome text
+    const cx = c.width / 2, cy = visTop + (visBottom - visTop) * 0.4 - c.top;
+    cam.style.setProperty('--ox', `${px}px`); cam.style.setProperty('--oy', `${py}px`);
+    cam.style.setProperty('--tx', `${cx - px}px`); cam.style.setProperty('--ty', `${cy - py}px`);
+  }
+  function introEnd() {
+    clearTimeout(introTimer);
+    cam.classList.remove('hold', 'run');
+    delete root.dataset.intro;
+    SKIP.forEach((ev) => removeEventListener(ev, introEnd, true));
+  }
+  function introHold() {
+    if (reduce.matches) return false;
+    introEnd();
+    aimCam();
+    cam.classList.add('hold');
+    root.dataset.intro = 'hold';
+    return true;
+  }
+  function introRun() {
+    if (!cam.classList.contains('hold')) return;
+    cam.classList.replace('hold', 'run');
+    root.dataset.intro = 'run';
+    introTimer = setTimeout(introEnd, 3700);
+    // any click, key, scroll or tap skips straight to the finished desk (armed after the click that started it)
+    setTimeout(() => SKIP.forEach((ev) => addEventListener(ev, introEnd, { capture: true, passive: true })), 0);
+  }
+  function replayIntro() { scrollTo({ top: 0 }); if (introHold()) requestAnimationFrame(() => requestAnimationFrame(introRun)); }
+  if (!pref) introHold();
+
+  const enter = (on) => { gate.classList.remove('show'); setSound(on); if (on) startMusic(); introRun(); };
   $('#enterSound').onclick = () => enter(true);
   $('#enterQuiet').onclick = () => enter(false);
   $('#soundBtn').onclick = () => { const on = !soundOn; setSound(on); if (on) startMusic(); else stopMusic(); };
@@ -453,8 +565,8 @@
     }
     const ext = /^https?:/.test(it.url) ? ' target="_blank" rel="noopener"' : '';
     return `<div class="kick"><span>${esc(it.tag)}</span>${backBtn}</div>
-      <div class="row"><img src="${esc(it.img)}" alt=""${id === 'me' ? ' class="photo"' : ''}><h2>${esc(it.name)}</h2></div>
-      <p>${esc(it.line)}</p>
+      <div class="row"><img src="${esc(it.img)}" alt=""${id === 'me' ? ' class="photo"' : ''}><h2>${it.logo ? `<img class="logo" src="${esc(it.logo)}" alt="${esc(it.name)}">` : esc(it.name)}</h2></div>
+      ${it.note ? `<span class="scrib">${esc(it.note)}</span>` : ''}<p>${esc(it.line)}</p>
       <div class="chips">${it.chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>
       <div class="foot"><a class="btn" href="${esc(it.url)}"${ext}>${esc(it.cta)}</a></div>`;
   }
@@ -488,23 +600,23 @@
   }
   function pick(id, from) {
     if (!id || (!DATA.items[id] && id !== 'contact') || id === picked) return;
-    if (picked) sendHome(picked, letter.querySelector('.row img'));
+    if (picked) sendHome(picked, letter.querySelector('.row > img'));
     picked = id;
     stage.classList.add('has-pick', 'touched');
     document.querySelectorAll('.obj').forEach((o) => o.classList.toggle('picked', o.dataset.id === id));
     letter.innerHTML = render(id);
-    const el = deskObj(id), dst = letter.querySelector('.row img');
+    const el = deskObj(id), dst = letter.querySelector('.row > img');
     if (el && dst && from === 'desk' && travels(id)) {
       el.classList.add('away');
       dst.style.visibility = 'hidden';
       flight(el.querySelector('img'), rotOf(el), dst, -1, () => { dst.style.visibility = ''; });
     }
     if (id === 'music') { setSound(true); startMusic(); } else play('pick');
-    if (small.matches || from === 'drawer') letter.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' });
+    if (small.matches || from !== 'desk') letter.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' });
   }
   function putBack() {
     if (!picked) return;
-    sendHome(picked, letter.querySelector('.row img'));
+    sendHome(picked, letter.querySelector('.row > img'));
     picked = null;
     stage.classList.remove('has-pick');
     letter.innerHTML = introHTML; tickClock();
@@ -519,7 +631,7 @@
     pick(a.dataset.id, a.classList.contains('card') ? 'drawer' : 'desk');
   });
   $('#home').onclick = putBack;
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (gate.classList.contains('show')) enter(false); else putBack(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#palette').open) { if (gate.classList.contains('show')) enter(false); else putBack(); } });
 
   /* ---------- drawer ---------- */
   const drawerBtn = $('#drawerBtn'), drawer = $('#drawer');
@@ -534,6 +646,118 @@
   // scroll once the tray has started to grow, otherwise the page is too short to reach the drawer
   const openDrawer = () => { setDrawer(true); setTimeout(() => drawerBtn.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }), reduce.matches ? 0 : 250); };
   document.addEventListener('click', (e) => { if (e.target.closest('[data-open-drawer]')) { e.preventDefault(); openDrawer(); } });
+
+  /* ---------- ⌘K: jump to anything (every desk/drawer item plus a few actions) ---------- */
+  const pal = $('#palette'), kInput = $('#kInput'), kList = $('#kList');
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('#kHint').textContent = '⌘K'; else { $('#kHint').textContent = 'Ctrl K'; $('#kMod').textContent = 'Ctrl'; }
+  const link = (url, blank) => () => { if (blank) window.open(url, '_blank', 'noopener'); else location.href = url; };
+  // every entry carries a summary, so search matches on what a thing *is*, not only on its name
+  const CONTACT_LINE = "If you're putting agents in front of real users and want someone who thinks about retries, evals and cost before the demo, that's my favourite conversation.";
+  const ACTIONS = [
+    ...Object.entries(DATA.items).filter(([, it]) => it.name).map(([id, it]) => ({
+      label: it.name, hint: it.tag || '', img: it.img, note: it.note || '', chips: it.chips || [], url: it.url,
+      summary: it.kind === 'wins' ? `Twelve wins and grants, including: ${DATA.wins.map(([t, d]) => `${t} (${d})`).join('; ')}.` : (it.line || ''),
+      keys: it.kind === 'wins' ? 'trophy awards hackathon prizes grants' : (it.keys || ''),
+      run: () => pick(id, 'palette'),
+    })),
+    { label: 'Contact', hint: 'say hi', ic: '→', summary: CONTACT_LINE, keys: 'contact email hire hiring work together', run: () => pick('contact', 'palette') },
+    { label: 'Open the drawer', hint: 'everything, sorted', ic: '↓', summary: 'Every project on one tray: agents I built, systems and hardware, and me, now.', keys: 'drawer work projects all list', run: () => openDrawer() },
+    { label: 'Play or pause music', hint: 'record player', ic: '♪', summary: '“Chill lofi inspired” by omfgdude (CC0), looping quietly on the record player.', keys: 'music lofi song play pause sound audio', run: () => $('#soundBtn').click() },
+    { label: 'Replay the intro', hint: 'needle drop', ic: '↺', summary: 'Zoom back into the record player and pull out to the desk again.', keys: 'intro replay animation start again', run: () => replayIntro() },
+    { label: 'Switch the lamp', hint: 'day / night', ic: '◐', summary: 'Flip the desk between lamp-lit night and daylight.', keys: 'lamp light dark mode day night theme', run: () => $('#lampBtn').click() },
+    { label: 'Book a call', hint: 'cal.com', ic: '☎', summary: 'Thirty minutes. Bring the agent you want to put in front of real users.', keys: 'call meeting book calendar chat', url: 'https://cal.com/hardy-syncs/30min', run: link('https://cal.com/hardy-syncs/30min', true) },
+    { label: 'Résumé PDF', hint: 'download', ic: '↓', summary: 'One page: Keemakr, Elcara, WhiteBeard, Sentio, Vena.', keys: 'resume cv pdf download experience', url: 'Haard-Solanki-Resume.pdf', run: link('Haard-Solanki-Resume.pdf') },
+    { label: 'Writing', hint: 'haard.lol', ic: '✎', summary: 'Notes on agents, evals and whatever broke this week.', keys: 'blog notes writing notebook essays', url: 'https://haard.lol', run: link('https://haard.lol', true) },
+    { label: 'X', hint: '@solanki_haard', ic: '↗', summary: 'Short thoughts, mostly about agents in production.', keys: 'twitter x social', url: 'https://x.com/solanki_haard', run: link('https://x.com/solanki_haard', true) },
+    { label: 'LinkedIn', hint: 'haard-solanki', ic: '↗', summary: 'The formal version of all of this.', keys: 'linkedin social experience', url: 'https://linkedin.com/in/haard-solanki', run: link('https://linkedin.com/in/haard-solanki', true) },
+  ];
+  // accent- and case-insensitive, so "resume" finds "Résumé"
+  const fold = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  ACTIONS.forEach((a) => {
+    a.f = { title: fold(a.label), hint: fold(a.hint), keys: fold(`${a.keys} ${(a.chips || []).join(' ')}`), body: fold(`${a.summary} ${a.note || ''}`) };
+  });
+  // every term must match somewhere; a hit in the name outranks the tag, which outranks the description
+  function score(a, terms) {
+    let total = 0;
+    for (const t of terms) {
+      const n = a.f.title.startsWith(t) ? 10 : a.f.title.includes(t) ? 7 : a.f.hint.includes(t) ? 4 : a.f.keys.includes(t) ? 3 : a.f.body.includes(t) ? 1 : 0;
+      if (!n) return 0;
+      total += n;
+    }
+    return total;
+  }
+  // a window of the summary around the first match, with every term marked
+  function snippet(text, terms) {
+    if (!terms.length) return esc(text);
+    const ft = fold(text);
+    let at = -1;
+    for (const t of terms) { const k = ft.indexOf(t); if (k >= 0 && (at < 0 || k < at)) at = k; }
+    let out = text;
+    if (at > 60) out = '…' + text.slice(text.lastIndexOf(' ', at - 40) + 1);
+    const fo = fold(out), marks = [];
+    for (const t of terms) { let k = fo.indexOf(t); while (k >= 0) { marks.push([k, k + t.length]); k = fo.indexOf(t, k + t.length); } }
+    marks.sort((x, y) => x[0] - y[0]);
+    let html = '', pos = 0;
+    for (const [a, b] of marks) { if (a < pos) continue; html += esc(out.slice(pos, a)) + '<mark>' + esc(out.slice(a, b)) + '</mark>'; pos = b; }
+    return html + esc(out.slice(pos));
+  }
+  let kRows = [], kSel = 0, kTerms = [];
+  const kPrev = $('#kPrev');
+  function kPreview() {
+    const a = kRows[kSel];
+    if (!a) { kPrev.innerHTML = ''; return; }
+    const ext = a.url && /^https?:/.test(a.url);
+    kPrev.innerHTML = `${a.img ? `<img class="pimg" src="${esc(a.img)}" alt="">` : `<span class="pic" aria-hidden="true">${esc(a.ic)}</span>`}
+      ${a.hint ? `<div class="kick"><span>${esc(a.hint)}</span></div>` : ''}
+      <h3>${esc(a.label)}</h3>
+      ${a.note ? `<span class="scrib">${esc(a.note)}</span>` : ''}
+      <p>${snippet(a.summary, kTerms)}</p>
+      ${a.chips && a.chips.length ? `<div class="chips">${a.chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
+      <div class="acts"><span><kbd>↵</kbd> ${a.img ? 'pick it up' : 'go'}</span>${a.url ? `<span><kbd>${esc($('#kMod').textContent)}</kbd> <kbd>↵</kbd> ${ext ? 'visit site ↗' : 'open'}</span>` : ''}</div>`;
+  }
+  function kSelect(i) {
+    kSel = i;
+    kList.querySelectorAll('[data-k]').forEach((n) => n.setAttribute('aria-selected', String(+n.dataset.k === kSel)));
+    kInput.setAttribute('aria-activedescendant', `k${kSel}`);
+    kList.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+    kPreview();
+  }
+  function kRender() {
+    kTerms = fold(kInput.value).split(/\s+/).filter(Boolean);
+    kRows = kTerms.length
+      ? ACTIONS.map((a) => [score(a, kTerms), a]).filter(([n]) => n > 0).sort((x, y) => y[0] - x[0]).map(([, a]) => a)
+      : ACTIONS;
+    kSel = Math.min(kSel, Math.max(0, kRows.length - 1));
+    kList.innerHTML = kRows.length
+      ? kRows.map((a, i) => `<li role="option" id="k${i}" aria-selected="${i === kSel}" data-k="${i}">${a.img ? `<img src="${esc(a.img)}" alt="">` : `<span class="ic" aria-hidden="true">${esc(a.ic)}</span>`}<span><b>${esc(a.label)}</b><span class="tg">${esc(a.hint)}</span><small>${snippet(a.summary, kTerms)}</small></span></li>`).join('')
+      : `<li class="empty" role="option" aria-disabled="true">Nothing on the desk matches “${esc(kInput.value.trim())}”. Try “agents”, “rust”, “hackathon” or “résumé”.</li>`;
+    kInput.setAttribute('aria-activedescendant', kRows.length ? `k${kSel}` : '');
+    kList.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+    kPreview();
+  }
+  function kOpen() { if (pal.open) return; kInput.value = ''; kSel = 0; kRender(); pal.showModal(); kInput.focus(); }
+  function kRun(i, visit) {
+    const a = kRows[i];
+    if (!a) return;
+    pal.close();
+    if (visit && a.url) { if (/^https?:/.test(a.url)) window.open(a.url, '_blank', 'noopener'); else location.href = a.url; }
+    else a.run();
+  }
+  $('#kOpen').onclick = kOpen;
+  kInput.addEventListener('input', () => { kSel = 0; kRender(); });
+  kInput.addEventListener('keydown', (e) => {
+    if (!kRows.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); kSelect((kSel + 1) % kRows.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); kSelect((kSel - 1 + kRows.length) % kRows.length); }
+    else if (e.key === 'Enter') { e.preventDefault(); kRun(kSel, e.metaKey || e.ctrlKey); }
+  });
+  kList.addEventListener('click', (e) => { const li = e.target.closest('[data-k]'); if (li) kRun(+li.dataset.k, e.metaKey || e.ctrlKey); });
+  kList.addEventListener('mousemove', (e) => { const li = e.target.closest('[data-k]'); if (li && +li.dataset.k !== kSel) kSelect(+li.dataset.k); });
+  pal.addEventListener('click', (e) => { if (e.target === pal) pal.close(); });
+  document.addEventListener('keydown', (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !pal.open)) { e.preventDefault(); if (!gate.classList.contains('show')) kOpen(); }
+  });
 
   /* ---------- nav menus: "elsewhere" dropdown, and the phone menu sheet ---------- */
   const more = document.querySelector('.more'), menuBtn = $('#menuBtn');
